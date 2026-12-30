@@ -1,4 +1,3 @@
-from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import select
@@ -55,9 +54,7 @@ async def get_product(session: AsyncSession, product_id: UUID) -> Product:
     return product
 
 
-async def update_product(
-    session: AsyncSession, product_id: UUID, data: ProductUpdate
-) -> Product:
+async def update_product(session: AsyncSession, product_id: UUID, data: ProductUpdate) -> Product:
     result = await session.execute(select(Product).where(Product.id == product_id))
     product = result.scalar_one_or_none()
     if product is None:
