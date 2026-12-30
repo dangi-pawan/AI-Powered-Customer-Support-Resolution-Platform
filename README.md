@@ -1,40 +1,42 @@
 # AI-Powered Customer Support & Resolution Platform
 
-A learning and engineering project for an online-shop customer support platform. The system receives support tickets, protects personal information, retrieves applicable policies, applies deterministic business rules, drafts responses, and routes sensitive actions such as refunds to human approvers.
+A customer support and resolution platform for an online shop. The system receives support tickets, protects personal information, retrieves applicable policies, applies deterministic business rules, drafts responses, and routes sensitive actions such as refunds to human approvers.
 
 > **Safety boundary:** This project uses synthetic data and simulated payment/refund services. The language model may assist with classification, retrieval, and drafting; it must not independently authorize refunds or bypass application rules.
 
 ## Project status
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current implementation stage, decisions, and next steps.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for implementation state, decisions, and next steps.
 
-## Planned architecture
+## Architecture
+
+The initial design is a **modular monolith** with explicit domain boundaries, PostgreSQL as the transactional source of truth, and AI isolated behind controlled orchestration interfaces. See [System Architecture](docs/architecture/system-architecture.md) and [Architecture Decision Records](docs/adr/).
 
 - **Backend:** Python 3.11+, FastAPI, Pydantic
 - **Persistence:** PostgreSQL, SQLAlchemy, Alembic
 - **Frontend:** React + TypeScript (separate repository)
-- **AI runtime:** Local Ollama during development
-- **Retrieval:** Policy search, embeddings, and vector search (introduced in a later stage)
-- **Workflow:** LangGraph and MCP (introduced after core business workflows)
+- **AI runtime:** Local Ollama during development, behind a model adapter
+- **Retrieval:** Versioned policy retrieval; embeddings/vector search added when justified
+- **Workflow:** Background jobs, then LangGraph/MCP where they provide concrete value
 - **Analytics:** PySpark batch jobs
-- **Quality:** pytest, linting, type checking, and GitHub Actions
+- **Quality:** pytest, Ruff, mypy, security tests, migration tests, and GitHub Actions
 
-Technology choices will be introduced incrementally and recorded in Architecture Decision Records (ADRs).
+Technology choices and material trade-offs are recorded in ADRs. Planned components are not represented as implemented.
 
 ## Repository layout
 
 | Path | Responsibility |
 |---|---|
-| `app/` | FastAPI application, API routes, models, and schemas |
-| `core/` | Configuration and deterministic business rules |
-| `services/` | Simulated order, payment, and courier integrations |
-| `search/` | Policy indexing and retrieval |
-| `agents/` | AI-assisted workflow orchestration |
-| `mcp_server/` | Controlled tools exposed through MCP |
-| `spark_jobs/` | Batch analytics |
+| `app/` | FastAPI application, feature modules, models, and schemas |
+| `app/core/` | Configuration and security primitives |
+| `app/db/` | Database engine, sessions, and metadata |
+| `app/features/` | Domain-owned API and application modules |
+| `integrations/` | External provider adapters (target structure) |
+| `workers/` | Background job entry points (target structure) |
 | `data/policies/` | Versioned policy source files |
 | `eval/` | Evaluation datasets, scripts, and results |
-| `docs/` | Architecture, decisions, development, and operations documentation |
+| `docs/architecture/` | System architecture and operational design |
+| `docs/adr/` | Architecture Decision Records |
 
 ## Development setup
 
@@ -42,12 +44,13 @@ The detailed local setup will be documented as dependencies and services are add
 
 ## Engineering workflow
 
-1. Create a focused issue or task with acceptance criteria.
-2. Create a feature branch from the latest `main`.
-3. Implement the smallest complete change with tests and documentation.
-4. Run the relevant checks locally.
-5. Open a pull request and review it before merging.
-6. Update `PROJECT_STATUS.md` when a meaningful milestone changes.
+1. Define the problem, acceptance criteria, and security/data impact.
+2. Create a focused feature branch from the latest agreed base.
+3. Record material design decisions in an ADR.
+4. Implement the smallest complete change with tests and documentation.
+5. Run pytest, Ruff lint/format, mypy, and relevant migration/security checks.
+6. Open a pull request and review it before merging.
+7. Update `PROJECT_STATUS.md` when a meaningful milestone changes.
 
 ## Security principles
 

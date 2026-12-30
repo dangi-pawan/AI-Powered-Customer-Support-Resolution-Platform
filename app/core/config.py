@@ -20,7 +20,9 @@ class Settings(BaseSettings):
     DB_POOL_RECYCLE_SECONDS: int = 1800
 
     SECRET_KEY: SecretStr
+    JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 14
 
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3.2:3b"
@@ -48,7 +50,7 @@ class Settings(BaseSettings):
             raise ValueError("Database URLs must use postgresql+asyncpg")
         return value
 
-    @field_validator("ACCESS_TOKEN_EXPIRE_MINUTES")
+    @field_validator("ACCESS_TOKEN_EXPIRE_MINUTES", "REFRESH_TOKEN_EXPIRE_DAYS")
     @classmethod
     def validate_token_expiry(cls, value: int) -> int:
         if value <= 0:
