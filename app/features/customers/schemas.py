@@ -39,7 +39,17 @@ class LoginRequest(BaseModel):
     password: SecretStr
 
 
+class RefreshRequest(BaseModel):
+    refresh_token: SecretStr
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: SecretStr
+
+
 class TokenResponse(BaseModel):
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
     expires_in: int
+    refresh_expires_in: int
