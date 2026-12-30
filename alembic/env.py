@@ -11,6 +11,7 @@ from app.db.base import Base
 from app.features.commerce import models as commerce_models  # noqa: F401
 from app.features.customers import models as customer_models  # noqa: F401
 from app.features.products import models as product_models  # noqa: F401
+from app.features.support import models as support_models  # noqa: F401
 
 # Import model modules here as they are introduced so Alembic can discover them.
 target_metadata = Base.metadata
