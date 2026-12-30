@@ -28,7 +28,11 @@ async def get_current_admin(
             headers={"WWW-Authenticate": "Bearer"},
         ) from None
     result = await session.execute(
-        select(User).where(User.id == user_id, User.account_type == "admin", User.is_active.is_(True))
+        select(User).where(
+            User.id == user_id,
+            User.account_type == "admin",
+            User.is_active.is_(True),
+        )
     )
     user = result.scalar_one_or_none()
     if user is None:
