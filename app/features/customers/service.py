@@ -7,7 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.config import settings
-from app.core.security import create_refresh_token, hash_password, hash_refresh_token, verify_password
+from app.core.security import (
+    create_refresh_token,
+    hash_password,
+    hash_refresh_token,
+    verify_password,
+)
 from app.features.customers.models import CustomerProfile, RefreshSession, User
 from app.features.customers.schemas import CustomerRegistration
 
