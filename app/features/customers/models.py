@@ -70,9 +70,7 @@ class CustomerProfile(Base):
 
 class RefreshSession(Base):
     __tablename__ = "refresh_sessions"
-    __table_args__ = (
-        UniqueConstraint("token_hash", name="uq_refresh_sessions_token_hash"),
-    )
+    __table_args__ = (UniqueConstraint("token_hash", name="uq_refresh_sessions_token_hash"),)
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     user_id: Mapped[UUID] = mapped_column(
