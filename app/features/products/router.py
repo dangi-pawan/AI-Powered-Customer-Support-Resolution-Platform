@@ -43,9 +43,7 @@ async def read_product(product_id: UUID, session: DbSession) -> ProductRead:
 
 
 @router.post("", response_model=ProductRead, status_code=status.HTTP_201_CREATED)
-async def add_product(
-    data: ProductCreate, session: DbSession, _: CurrentAdmin
-) -> ProductRead:
+async def add_product(data: ProductCreate, session: DbSession, _: CurrentAdmin) -> ProductRead:
     try:
         product = await create_product(session, data)
     except DuplicateSKUError:
