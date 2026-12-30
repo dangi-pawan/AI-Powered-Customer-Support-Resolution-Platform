@@ -9,13 +9,17 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 ## Current Development State
 
 - Default branch: `main`
-- Active branch: `feature/database-integration`
+- Active branch: `feature/customer-commerce-foundation`
 - Python: 3.11
 - Framework: FastAPI
 - Database: PostgreSQL with async SQLAlchemy and Alembic infrastructure
 - LLM: Ollama (integration pending)
 
 ## Milestones
+
+| Stage | Scope | Status |
+|---|---|---|
+| 3A | Customer account and commerce data-model architecture | Designed; implementation pending |
 
 | Stage | Scope | Status |
 |---|---|---|
