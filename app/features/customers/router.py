@@ -6,6 +6,8 @@ from app.features.customers.dependencies import CurrentCustomer, DbSession
 from app.features.customers.schemas import (
     CustomerRegistration,
     LoginRequest,
+    LogoutRequest,
+    RefreshRequest,
     TokenResponse,
     UserRead,
 )
@@ -13,8 +15,13 @@ from app.features.customers.service import (
     EmailAlreadyRegisteredError,
     InactiveAccountError,
     InvalidCredentialsError,
+    InvalidRefreshTokenError,
+    RefreshTokenReuseError,
     authenticate_customer,
+    issue_refresh_session,
     register_customer,
+    revoke_refresh_session,
+    rotate_refresh_session,
 )
 
 router = APIRouter(prefix="/api/v1", tags=["Customer Accounts"])
@@ -54,10 +61,43 @@ async def login(data: LoginRequest, session: DbSession) -> TokenResponse:
             detail="This account is inactive",
         ) from None
 
+    refresh_token, _ = await issue_refresh_session(session, user.id)
     return TokenResponse(
         access_token=create_access_token(user.id),
+        refresh_token=refresh_token,
         expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        refresh_expires_in=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
     )
+
+
+@router.post("/auth/refresh", response_model=TokenResponse)
+async def refresh(data: RefreshRequest, session: DbSession) -> TokenResponse:
+    try:
+        user, refresh_token = await rotate_refresh_session(
+            session, data.refresh_token.get_secret_value()
+        )
+    except RefreshTokenReuseError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token reuse detected; session family revoked",
+        ) from None
+    except InvalidRefreshTokenError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+        ) from None
+
+    return TokenResponse(
+        access_token=create_access_token(user.id),
+        refresh_token=refresh_token,
+        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        refresh_expires_in=settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
+    )
+
+
+@router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(data: LogoutRequest, session: DbSession) -> None:
+    await revoke_refresh_session(session, data.refresh_token.get_secret_value())
 
 
 @router.get("/customers/me", response_model=UserRead)
