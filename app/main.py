@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.db.session import dispose_database, get_db
+from app.features.commerce.router import router as commerce_router
 from app.features.customers.router import router as customer_router
 from app.features.products.router import router as product_router
 
@@ -30,6 +31,7 @@ app = FastAPI(
 
 app.include_router(customer_router)
 app.include_router(product_router)
+app.include_router(commerce_router)
 
 
 @app.get("/health", tags=["Health"])
