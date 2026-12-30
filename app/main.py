@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.db.session import dispose_database, get_db
+from app.features.customers.router import router as customer_router
 
 
 @asynccontextmanager
@@ -25,6 +26,8 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.include_router(customer_router)
 
 
 @app.get("/health", tags=["Health"])
