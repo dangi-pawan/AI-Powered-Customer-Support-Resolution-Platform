@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.features.commerce.models import Cart, CartItem, Order, OrderItem
-from app.features.commerce.schemas import CartRead
+from app.features.commerce.schemas import CartLine, CartRead
 from app.features.products.models import Product
 
 
@@ -43,23 +43,23 @@ async def _cart(
 async def get_cart(session: AsyncSession, customer_id: UUID) -> CartRead:
     cart = await _cart(session, customer_id)
     lines = [
-        {
-            "product_id": item.product.id,
-            "sku": item.product.sku,
-            "name": item.product.name,
-            "unit_price": item.product.unit_price,
-            "currency": item.product.currency,
-            "quantity": item.quantity,
-            "line_total": item.product.unit_price * item.quantity,
-        }
+        CartLine(
+            product_id=item.product.id,
+            sku=item.product.sku,
+            name=item.product.name,
+            unit_price=item.product.unit_price,
+            currency=item.product.currency,
+            quantity=item.quantity,
+            line_total=item.product.unit_price * item.quantity,
+        )
         for item in cart.items
         if item.product.is_active
     ]
-    currencies = {line["currency"] for line in lines}
+    currencies: set[str] = {line.currency for line in lines}
     if len(currencies) > 1:
         raise CommerceConflictError("Cart items must use the same currency")
-    subtotal = sum(
-        (line["line_total"] for line in lines),
+    subtotal: Decimal = sum(
+        (line.line_total for line in lines),
         Decimal("0.00"),
     )
     return CartRead(
