@@ -34,7 +34,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name="pk_products"),
         sa.UniqueConstraint("sku", name="uq_products_sku"),
     )
-    op.create_index("ix_products_sku", "products", ["sku"], unique=True)
     op.create_index("ix_products_name", "products", ["name"])
     op.create_index("ix_products_is_active", "products", ["is_active"])
 
@@ -42,5 +41,4 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_index("ix_products_is_active", table_name="products")
     op.drop_index("ix_products_name", table_name="products")
-    op.drop_index("ix_products_sku", table_name="products")
     op.drop_table("products")
