@@ -115,7 +115,7 @@ async def test_customer_login_rejects_invalid_credentials(client, monkeypatch):
         json={"email": "customer@example.com", "password": "wrong-password"},
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
 
 
