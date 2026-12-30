@@ -5,23 +5,20 @@ import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.features.customers.models import User
 
-DbSession = Annotated[object, Depends(get_db)]
+DbSession = Annotated[AsyncSession, Depends(get_db)]
 bearer_scheme = HTTPBearer()
 
 
 async def get_current_admin(
-    session: Annotated[object, Depends(get_db)],
+    session: DbSession,
     credentials: Annotated[HTTPAuthorizationCredentials, Depends(bearer_scheme)],
 ) -> User:
-    from sqlalchemy.ext.asyncio import AsyncSession
-
-    if not isinstance(session, AsyncSession):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
     try:
         user_id: UUID = decode_access_token(credentials.credentials)
     except (jwt.InvalidTokenError, ValueError):
