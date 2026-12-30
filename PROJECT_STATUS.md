@@ -10,21 +10,12 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 ## Current Development State
 
 - Default branch: `main`
-- Active branch: `feature/customer-commerce-foundation`
+- Active branch: `feature/product-management`
 - Python: 3.11
 - Framework: FastAPI
 - Database: PostgreSQL with async SQLAlchemy and Alembic infrastructure
 - LLM: Ollama (integration pending)
 - Architecture direction: modular monolith; see [System Architecture](docs/architecture/system-architecture.md)
-
-## Architecture baseline
-
-- High-level component boundaries and request flows documented.
-- PostgreSQL designated as transactional source of truth.
-- AI constrained to assistance; deterministic rules and human approval own sensitive decisions.
-- Architecture decisions record cookie sessions, refresh rotation, CSRF, and server-side authorization as target controls.
-- Architecture decisions recorded in ADRs.
-- Planned components are not claimed as implemented.
 
 ## Milestones
 
@@ -33,12 +24,11 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 | 0 | Repository and engineering standards | Complete |
 | 1 | Backend foundation and quality tooling | Complete |
 | 2 | Database configuration and infrastructure | Complete; local migration verification pending |
-| 2A | System architecture and ADR baseline | Documented; implementation alignment ongoing |
-| 3A | Customer identity and profile data model | Implemented |
-| 3B | Customer registration, login, and profile API | Implemented |
-| 3C | Persisted refresh sessions, rotation, reuse detection, logout | Implemented; CI verification pending |
+| 2A | System architecture and ADR baseline | Documented |
+| 3A–3C | Customer identity, authentication, and refresh sessions | Implemented; live PostgreSQL verification pending |
 | 3D | Email verification and account lifecycle | Pending email delivery provider |
-| 4 | Product catalogue and order management | Planned |
+| 4A | Public product catalogue and administrator product management | Implemented on feature branch; CI verification pending |
+| 4B | Cart and order management | Planned |
 | 5 | Ticket management | Planned |
 | 6 | Policies, deterministic resolutions, approvals, and audit | Planned |
 | 7 | LLM integration and structured outputs | Planned |
@@ -46,36 +36,40 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 | 9 | Agents and MCP | Planned |
 | 10 | Integration, observability, and deployment | Planned |
 
+## Product catalogue implementation
+
+- Product records use UUID identifiers and unique, normalized SKU values.
+- Prices use Decimal/Numeric(12, 2); negative prices are rejected by API validation and database constraint.
+- Currency is stored as a three-letter uppercase code.
+- Public endpoints list active products, search by name/SKU, and read active product details.
+- Product creation and updates require an active administrator account and a valid access token.
+- Products are deactivated rather than hard-deleted so future order history can retain references.
+- Migration `20261230_0002_create_products` follows customer identity migration `20261230_0001`.
+
 ## Customer account implementation
 
 - Customer identity and profile SQLAlchemy models.
-- Unique normalized email and customer-profile relationship.
-- Argon2 password hashing through pwdlib.
-- JWT access-token creation and validation.
+- Argon2 password hashing and JWT access-token validation.
 - Customer registration, login, and authenticated profile endpoints.
-- Opaque refresh tokens are stored only as SHA-256 hashes in PostgreSQL.
-- Refresh token rotation revokes the old token and issues a replacement in the same token family.
-- Reuse of a revoked token revokes the full token family.
-- Logout revokes the supplied refresh token.
+- Opaque refresh tokens stored as hashes, with rotation, reuse detection, and logout revocation.
 - Refresh tokens currently travel in JSON request/response bodies; HttpOnly cookie transport and CSRF protections remain future work.
-- Email verification timestamp exists; delivery and verification-token workflow are not implemented because no email provider is configured.
+- Email verification delivery and token workflow are not implemented.
 
 ## Quality status
 
-- Customer API and security tests are included.
-- CI status must be checked on the latest commit before merging.
-- Local database migration and integration verification remain required.
+- Product API and validation tests are included.
+- CI status must be checked on the latest branch commit before requesting review.
+- Live PostgreSQL migration and integration verification remain required.
 
 ## Engineering Rules
 
 - Create focused feature branches from the latest agreed base.
-- Define acceptance criteria and design impact before implementation.
 - Keep routers thin and business rules deterministic.
 - Enforce domain boundaries and database invariants.
 - Never commit secrets, virtual environments, or real customer data.
 - Require human approval for refund execution.
 - Use idempotency for non-repeatable operations.
 - Add unit, integration, API, security, and migration tests as appropriate.
-- Run Ruff, formatting, mypy, and pytest before requesting review.
+- Run Ruff lint/format, mypy, and pytest before requesting review.
 - Update architecture docs, ADRs, and this status file when design or milestone state changes.
 - Never merge without green required checks and explicit approval.
