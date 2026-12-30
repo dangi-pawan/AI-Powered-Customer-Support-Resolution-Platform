@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.core.config import settings
 from app.db.base import Base
+from app.features.commerce import models as commerce_models  # noqa: F401
 from app.features.customers import models as customer_models  # noqa: F401
 from app.features.products import models as product_models  # noqa: F401
 
