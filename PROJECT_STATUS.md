@@ -10,7 +10,7 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 ## Current Development State
 
 - Default branch: `main`
-- Active branch: `feature/cart-order-management`
+- Active branch: `feature/support-ticket-management`
 - Python: 3.11
 - Framework: FastAPI
 - Database: PostgreSQL with async SQLAlchemy and Alembic infrastructure
@@ -28,13 +28,24 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 | 3A–3C | Customer identity, authentication, and refresh sessions | Implemented; live PostgreSQL verification pending |
 | 3D | Email verification and account lifecycle | Pending email delivery provider |
 | 4A | Public product catalogue and administrator product management | Implemented; CI verified |
-| 4B | Customer cart and order management | Implemented on feature branch; CI verification pending |
-| 5 | Ticket management | Planned |
+| 4B | Customer cart and order management | Merged to main; CI verified |
+| 5A | Customer support ticket lifecycle and agent workflow | Implemented on feature branch; validation pending |
+| 5B | SLA tracking, escalation, and assignment automation | Planned |
 | 6 | Policies, deterministic resolutions, approvals, and audit | Planned |
 | 7 | LLM integration and structured outputs | Planned |
 | 8 | Policy RAG | Planned |
 | 9 | Agents and MCP | Planned |
 | 10 | Integration, observability, and deployment | Planned |
+
+## Support ticket implementation
+
+- Authenticated customers can create tickets, list their own tickets, read ticket details, and reply.
+- Support agents and administrators can list tickets, assign active agents, update ticket status, and send public or internal messages.
+- Ticket states: open, in progress, waiting for customer, resolved, and closed.
+- Status changes are validated against an explicit transition map; closed tickets cannot receive new messages.
+- Internal notes are excluded from customer-facing responses.
+- Ticket and message data use UUID keys, foreign keys, database constraints, and query indexes.
+- SLA timers, automated escalation, attachment scanning/storage, notifications, and audit event history remain future work.
 
 ## Cart and order management
 
@@ -66,8 +77,8 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 
 ## Quality status
 
-- Product API and validation tests are included.
-- Cart/order API tests are included.
+- Product, cart, and order API tests are included.
+- Support ticket API tests are being added.
 - CI status must be checked on the latest branch commit before requesting review.
 - Live PostgreSQL migration and integration verification remain required.
 
