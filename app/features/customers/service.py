@@ -25,16 +25,12 @@ class InactiveAccountError(Exception):
 
 async def load_customer(session: AsyncSession, user_id: UUID) -> User:
     result = await session.execute(
-        select(User)
-        .options(selectinload(User.customer_profile))
-        .where(User.id == user_id)
+        select(User).options(selectinload(User.customer_profile)).where(User.id == user_id)
     )
     return result.scalar_one()
 
 
-async def register_customer(
-    session: AsyncSession, data: CustomerRegistration
-) -> User:
+async def register_customer(session: AsyncSession, data: CustomerRegistration) -> User:
     normalized_email = str(data.email).strip().lower()
     user = User(
         email=normalized_email,
@@ -55,9 +51,7 @@ async def register_customer(
     return await load_customer(session, user.id)
 
 
-async def authenticate_customer(
-    session: AsyncSession, email: str, password: str
-) -> User:
+async def authenticate_customer(session: AsyncSession, email: str, password: str) -> User:
     result = await session.execute(
         select(User)
         .options(selectinload(User.customer_profile))
