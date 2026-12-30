@@ -1,7 +1,4 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi import APIRouter, HTTPException, status
 
 from app.core.config import settings
 from app.core.security import create_access_token
@@ -57,25 +54,6 @@ async def login(data: LoginRequest, session: DbSession) -> TokenResponse:
             detail="This account is inactive",
         ) from None
 
-    return TokenResponse(
-        access_token=create_access_token(user.id),
-        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-    )
-
-
-@router.post("/auth/token", response_model=TokenResponse, include_in_schema=False)
-async def oauth_login(
-    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-    session: DbSession,
-) -> TokenResponse:
-    try:
-        user = await authenticate_customer(session, form_data.username, form_data.password)
-    except (InvalidCredentialsError, InactiveAccountError):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        ) from None
     return TokenResponse(
         access_token=create_access_token(user.id),
         expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
