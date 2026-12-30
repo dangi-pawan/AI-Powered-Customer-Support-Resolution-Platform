@@ -22,9 +22,9 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 - High-level component boundaries and request flows documented.
 - PostgreSQL designated as transactional source of truth.
 - AI constrained to assistance; deterministic rules and human approval own sensitive decisions.
-- Security target documents cookie sessions, refresh rotation, CSRF, and server-side authorization.
+- Architecture decisions record cookie sessions, refresh rotation, CSRF, and server-side authorization as target controls.
 - Architecture decisions recorded in ADRs.
-- Architecture is a target design; planned components are not claimed as implemented.
+- Planned components are not claimed as implemented.
 
 ## Milestones
 
@@ -34,10 +34,10 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 | 1 | Backend foundation and quality tooling | Complete |
 | 2 | Database configuration and infrastructure | Complete; local migration verification pending |
 | 2A | System architecture and ADR baseline | Documented; implementation alignment ongoing |
-| 3A | Customer account and commerce data-model architecture | Designed |
-| 3B | Customer registration, login, and profile API | Implemented; local verification pending |
-| 3C | Secure cookie sessions, refresh rotation, CSRF, logout | Planned; replaces current bearer-token transport |
-| 3D | Email verification and account lifecycle | Planned |
+| 3A | Customer identity and profile data model | Implemented |
+| 3B | Customer registration, login, and profile API | Implemented |
+| 3C | Persisted refresh sessions, rotation, reuse detection, logout | Implemented; CI verification pending |
+| 3D | Email verification and account lifecycle | Pending email delivery provider |
 | 4 | Product catalogue and order management | Planned |
 | 5 | Ticket management | Planned |
 | 6 | Policies, deterministic resolutions, approvals, and audit | Planned |
@@ -53,18 +53,18 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 - Argon2 password hashing through pwdlib.
 - JWT access-token creation and validation.
 - Customer registration, login, and authenticated profile endpoints.
-- Alembic migration for users and customer_profiles.
-- Email verification fields are present; email delivery and verification-token workflow are not implemented.
-- Current authentication returns an access token in JSON and uses bearer authentication. It does not yet implement refresh tokens, cookie transport, CSRF, or logout.
+- Opaque refresh tokens are stored only as SHA-256 hashes in PostgreSQL.
+- Refresh token rotation revokes the old token and issues a replacement in the same token family.
+- Reuse of a revoked token revokes the full token family.
+- Logout revokes the supplied refresh token.
+- Refresh tokens currently travel in JSON request/response bodies; HttpOnly cookie transport and CSRF protections remain future work.
+- Email verification timestamp exists; delivery and verification-token workflow are not implemented because no email provider is configured.
 
 ## Quality status
 
-The latest inspected CI run (run 52730343927) completed with:
-- Tests: 11 passed.
-- Ruff: failed with 14 lint findings.
-- Formatting and mypy: skipped because the lint step failed.
-
-Do not treat the branch as CI-green until a new run passes every required job.
+- Customer API and security tests are included.
+- CI status must be checked on the latest commit before merging.
+- Local database migration and integration verification remain required.
 
 ## Engineering Rules
 
