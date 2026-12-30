@@ -35,7 +35,10 @@ async def read_product(product_id: UUID, session: DbSession) -> ProductRead:
     try:
         product = await get_product(session, product_id)
     except ProductNotFoundError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found") from None
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found",
+        ) from None
     return ProductRead.model_validate(product)
 
 
@@ -46,7 +49,10 @@ async def add_product(
     try:
         product = await create_product(session, data)
     except DuplicateSKUError:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="SKU already exists") from None
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="SKU already exists",
+        ) from None
     return ProductRead.model_validate(product)
 
 
@@ -55,11 +61,20 @@ async def edit_product(
     product_id: UUID, data: ProductUpdate, session: DbSession, _: CurrentAdmin
 ) -> ProductRead:
     if not data.model_fields_set:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="No fields to update")
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="No fields to update",
+        )
     try:
         product = await update_product(session, product_id, data)
     except ProductNotFoundError:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found") from None
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Product not found",
+        ) from None
     except DuplicateSKUError:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="SKU already exists") from None
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="SKU already exists",
+        ) from None
     return ProductRead.model_validate(product)
