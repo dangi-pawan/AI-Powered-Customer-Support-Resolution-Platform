@@ -1,5 +1,6 @@
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy import text
@@ -34,7 +35,7 @@ async def health_check() -> dict[str, str]:
 
 @app.get("/health/ready", tags=["Health"])
 async def readiness_check(
-    session: AsyncSession = Depends(get_db),
+    session: Annotated[AsyncSession, Depends(get_db)],
 ) -> dict[str, str]:
     """Readiness probe: confirms that the application can reach PostgreSQL."""
     try:
