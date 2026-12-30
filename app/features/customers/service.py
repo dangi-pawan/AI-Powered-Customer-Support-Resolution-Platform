@@ -81,9 +81,7 @@ async def authenticate_customer(session: AsyncSession, email: str, password: str
     return user
 
 
-async def issue_refresh_session(
-    session: AsyncSession, user_id: UUID
-) -> tuple[str, RefreshSession]:
+async def issue_refresh_session(session: AsyncSession, user_id: UUID) -> tuple[str, RefreshSession]:
     raw_token = create_refresh_token()
     record = RefreshSession(
         user_id=user_id,
@@ -96,9 +94,7 @@ async def issue_refresh_session(
     return raw_token, record
 
 
-async def rotate_refresh_session(
-    session: AsyncSession, raw_token: str
-) -> tuple[User, str]:
+async def rotate_refresh_session(session: AsyncSession, raw_token: str) -> tuple[User, str]:
     result = await session.execute(
         select(RefreshSession)
         .where(RefreshSession.token_hash == hash_refresh_token(raw_token))
