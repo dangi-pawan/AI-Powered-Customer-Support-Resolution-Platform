@@ -22,9 +22,23 @@ def upgrade() -> None:
         "carts",
         sa.Column("id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("customer_id", postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
-        sa.ForeignKeyConstraint(["customer_id"], ["users.id"], ondelete="CASCADE"),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
+        sa.ForeignKeyConstraint(
+            ["customer_id"],
+            ["users.id"],
+            ondelete="CASCADE",
+        ),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("customer_id", name="uq_carts_customer_id"),
     )
@@ -34,11 +48,26 @@ def upgrade() -> None:
         sa.Column("cart_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("product_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("quantity", sa.Integer(), nullable=False),
-        sa.CheckConstraint("quantity > 0", name="ck_cart_items_positive_quantity"),
-        sa.ForeignKeyConstraint(["cart_id"], ["carts.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["product_id"], ["products.id"], ondelete="RESTRICT"),
+        sa.CheckConstraint(
+            "quantity > 0",
+            name="ck_cart_items_positive_quantity",
+        ),
+        sa.ForeignKeyConstraint(
+            ["cart_id"],
+            ["carts.id"],
+            ondelete="CASCADE",
+        ),
+        sa.ForeignKeyConstraint(
+            ["product_id"],
+            ["products.id"],
+            ondelete="RESTRICT",
+        ),
         sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint("cart_id", "product_id", name="uq_cart_items_cart_product"),
+        sa.UniqueConstraint(
+            "cart_id",
+            "product_id",
+            name="uq_cart_items_cart_product",
+        ),
     )
     op.create_index("ix_cart_items_cart_id", "cart_items", ["cart_id"])
     op.create_table(
@@ -50,11 +79,31 @@ def upgrade() -> None:
         sa.Column("currency", sa.String(length=3), nullable=False),
         sa.Column("subtotal", sa.Numeric(12, 2), nullable=False),
         sa.Column("total_amount", sa.Numeric(12, 2), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
-        sa.CheckConstraint("subtotal >= 0", name="ck_orders_non_negative_subtotal"),
-        sa.CheckConstraint("total_amount >= 0", name="ck_orders_non_negative_total"),
-        sa.ForeignKeyConstraint(["customer_id"], ["users.id"], ondelete="RESTRICT"),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "subtotal >= 0",
+            name="ck_orders_non_negative_subtotal",
+        ),
+        sa.CheckConstraint(
+            "total_amount >= 0",
+            name="ck_orders_non_negative_total",
+        ),
+        sa.ForeignKeyConstraint(
+            ["customer_id"],
+            ["users.id"],
+            ondelete="RESTRICT",
+        ),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("order_number", name="uq_orders_order_number"),
     )
@@ -69,11 +118,28 @@ def upgrade() -> None:
         sa.Column("unit_price", sa.Numeric(12, 2), nullable=False),
         sa.Column("quantity", sa.Integer(), nullable=False),
         sa.Column("line_total", sa.Numeric(12, 2), nullable=False),
-        sa.CheckConstraint("quantity > 0", name="ck_order_items_positive_quantity"),
-        sa.CheckConstraint("unit_price >= 0", name="ck_order_items_non_negative_unit_price"),
-        sa.CheckConstraint("line_total >= 0", name="ck_order_items_non_negative_line_total"),
-        sa.ForeignKeyConstraint(["order_id"], ["orders.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["product_id"], ["products.id"], ondelete="RESTRICT"),
+        sa.CheckConstraint(
+            "quantity > 0",
+            name="ck_order_items_positive_quantity",
+        ),
+        sa.CheckConstraint(
+            "unit_price >= 0",
+            name="ck_order_items_non_negative_unit_price",
+        ),
+        sa.CheckConstraint(
+            "line_total >= 0",
+            name="ck_order_items_non_negative_line_total",
+        ),
+        sa.ForeignKeyConstraint(
+            ["order_id"],
+            ["orders.id"],
+            ondelete="CASCADE",
+        ),
+        sa.ForeignKeyConstraint(
+            ["product_id"],
+            ["products.id"],
+            ondelete="RESTRICT",
+        ),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_order_items_order_id", "order_items", ["order_id"])
