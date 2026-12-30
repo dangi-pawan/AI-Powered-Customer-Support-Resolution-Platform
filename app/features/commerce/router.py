@@ -20,11 +20,17 @@ router = APIRouter(prefix="/api/v1", tags=["Commerce"])
 
 
 def _not_found() -> HTTPException:
-    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found")
+    return HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="Resource not found",
+    )
 
 
 def _conflict(exc: CommerceConflictError) -> HTTPException:
-    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc))
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail=str(exc),
+    )
 
 
 @router.get("/cart", response_model=CartRead)
@@ -36,9 +42,18 @@ async def read_cart(session: DbSession, customer: CurrentCustomer) -> CartRead:
 
 
 @router.post("/cart/items", response_model=CartRead)
-async def add_item(data: CartItemAdd, session: DbSession, customer: CurrentCustomer) -> CartRead:
+async def add_item(
+    data: CartItemAdd,
+    session: DbSession,
+    customer: CurrentCustomer,
+) -> CartRead:
     try:
-        return await add_cart_item(session, customer.id, data.product_id, data.quantity)
+        return await add_cart_item(
+            session,
+            customer.id,
+            data.product_id,
+            data.quantity,
+        )
     except CommerceNotFoundError:
         raise _not_found() from None
     except CommerceConflictError as exc:
@@ -46,22 +61,40 @@ async def add_item(data: CartItemAdd, session: DbSession, customer: CurrentCusto
 
 
 @router.patch("/cart/items/{product_id}", response_model=CartRead)
-async def edit_item(product_id: UUID, data: CartItemUpdate, session: DbSession, customer: CurrentCustomer) -> CartRead:
+async def edit_item(
+    product_id: UUID,
+    data: CartItemUpdate,
+    session: DbSession,
+    customer: CurrentCustomer,
+) -> CartRead:
     try:
-        return await update_cart_item(session, customer.id, product_id, data.quantity)
+        return await update_cart_item(
+            session,
+            customer.id,
+            product_id,
+            data.quantity,
+        )
     except CommerceNotFoundError:
         raise _not_found() from None
 
 
 @router.delete("/cart/items/{product_id}", response_model=CartRead)
-async def delete_item(product_id: UUID, session: DbSession, customer: CurrentCustomer) -> CartRead:
+async def delete_item(
+    product_id: UUID,
+    session: DbSession,
+    customer: CurrentCustomer,
+) -> CartRead:
     try:
         return await remove_cart_item(session, customer.id, product_id)
     except CommerceNotFoundError:
         raise _not_found() from None
 
 
-@router.post("/orders/checkout", response_model=OrderRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/orders/checkout",
+    response_model=OrderRead,
+    status_code=status.HTTP_201_CREATED,
+)
 async def place_order(session: DbSession, customer: CurrentCustomer) -> OrderRead:
     try:
         return await checkout(session, customer.id)
@@ -75,7 +108,11 @@ async def read_orders(session: DbSession, customer: CurrentCustomer) -> list[Ord
 
 
 @router.get("/orders/{order_id}", response_model=OrderRead)
-async def read_order(order_id: UUID, session: DbSession, customer: CurrentCustomer) -> OrderRead:
+async def read_order(
+    order_id: UUID,
+    session: DbSession,
+    customer: CurrentCustomer,
+) -> OrderRead:
     try:
         return await get_order(session, customer.id, order_id)
     except CommerceNotFoundError:
