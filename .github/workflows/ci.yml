@@ -9,6 +9,14 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      APP_NAME: AI-Powered Customer Support & Resolution Platform
+      DEBUG: "false"
+      DATABASE_URL: postgresql+asyncpg://ci_user:ci_password@127.0.0.1:5432/ci_db
+      TEST_DATABASE_URL: postgresql+asyncpg://ci_user:ci_password@127.0.0.1:5432/ci_test_db
+      SECRET_KEY: ci-only-secret-key-with-at-least-32-characters
+      DB_ECHO: "false"
 
     steps:
       - name: Checkout repository
