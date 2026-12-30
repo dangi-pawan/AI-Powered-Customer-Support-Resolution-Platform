@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     DB_POOL_RECYCLE_SECONDS: int = 1800
 
     SECRET_KEY: SecretStr
+    JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
     OLLAMA_BASE_URL: str = "http://localhost:11434"
