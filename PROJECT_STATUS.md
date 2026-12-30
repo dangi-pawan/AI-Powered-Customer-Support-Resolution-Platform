@@ -10,7 +10,7 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 ## Current Development State
 
 - Default branch: `main`
-- Active branch: `feature/product-management`
+- Active branch: `feature/cart-order-management`
 - Python: 3.11
 - Framework: FastAPI
 - Database: PostgreSQL with async SQLAlchemy and Alembic infrastructure
@@ -27,14 +27,23 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 | 2A | System architecture and ADR baseline | Documented |
 | 3A–3C | Customer identity, authentication, and refresh sessions | Implemented; live PostgreSQL verification pending |
 | 3D | Email verification and account lifecycle | Pending email delivery provider |
-| 4A | Public product catalogue and administrator product management | Implemented on feature branch; CI verification pending |
-| 4B | Cart and order management | Planned |
+| 4A | Public product catalogue and administrator product management | Implemented; CI verified |
+| 4B | Customer cart and order management | Implemented on feature branch; CI verification pending |
 | 5 | Ticket management | Planned |
 | 6 | Policies, deterministic resolutions, approvals, and audit | Planned |
 | 7 | LLM integration and structured outputs | Planned |
 | 8 | Policy RAG | Planned |
 | 9 | Agents and MCP | Planned |
 | 10 | Integration, observability, and deployment | Planned |
+
+## Cart and order management
+
+- Each authenticated customer has one server-side cart; customers cannot access another customer's cart or orders.
+- Customers can add, update, remove, and view cart items.
+- Cart quantities are constrained to 1–99 and product availability is checked when adding items.
+- Checkout validates active products and a single currency, calculates totals using Decimal, creates immutable product/SKU/name/price snapshots, and clears the cart in the same database transaction.
+- Orders are customer-scoped and support listing and detail retrieval.
+- Payment processing, shipping addresses, inventory reservation, tax/discount calculation, cancellation/refunds, and checkout idempotency remain future work.
 
 ## Product catalogue implementation
 
@@ -58,6 +67,7 @@ https://github.com/dangi-pawan/AI-Powered-Customer-Support-Resolution-Platform
 ## Quality status
 
 - Product API and validation tests are included.
+- Cart/order API tests are included.
 - CI status must be checked on the latest branch commit before requesting review.
 - Live PostgreSQL migration and integration verification remain required.
 
