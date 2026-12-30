@@ -4,7 +4,6 @@ from uuid import uuid4
 import pytest
 
 from app.features.customers import router as customer_router
-from app.features.customers.dependencies import get_current_customer
 from app.features.customers.service import (
     InvalidRefreshTokenError,
     RefreshTokenReuseError,
