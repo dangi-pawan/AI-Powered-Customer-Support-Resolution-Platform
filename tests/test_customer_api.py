@@ -101,7 +101,9 @@ async def test_customer_login_returns_access_token(client, monkeypatch):
     assert response.status_code == 200
     assert response.json()["token_type"] == "bearer"
     assert response.json()["access_token"]
+    assert response.json()["refresh_token"]
     assert response.json()["expires_in"] > 0
+    assert response.json()["refresh_expires_in"] > 0
 
 
 @pytest.mark.asyncio
