@@ -52,7 +52,7 @@ flowchart TB
 | Identity | Registration, authentication, sessions, authorization | Basic customer auth implemented; secure cookie/session work pending |
 | Customer | Customer identity and profile | Initial implementation present |
 | Commerce | Products, orders, payments, refunds | Planned |
-| Support | Tickets, messages, assignment, SLA | Planned |
+| Support | Tickets, messages, assignment, SLA | Initial ticket lifecycle implemented; SLA automation pending |
 | Policy | Versioned policy publication and retrieval | Planned |
 | Resolution | Deterministic eligibility and resolution workflow | Planned |
 | AI orchestration | Classification, retrieval assistance, response drafting | Planned |
@@ -234,7 +234,7 @@ A green CI run is necessary but not sufficient: review data migration safety, se
 - Refresh-token persistence, rotation, reuse detection, CSRF, logout, and cookie policy are not implemented.
 - Email verification delivery and token workflow are not implemented.
 - Role/permission administration and authorization policy are not complete.
-- Commerce, ticketing, policy, resolution, audit, workers, and AI modules remain future milestones.
+- Ticket SLA automation, policy, resolution, audit, workers, and AI modules remain future milestones.
 - Redis, queue, metrics, tracing, and deployment topology are not yet implemented.
 - Existing CI currently has a Ruff failure; the last inspected run had 11 passing tests and 14 lint findings. Formatting and type checking were skipped in that run.
 
