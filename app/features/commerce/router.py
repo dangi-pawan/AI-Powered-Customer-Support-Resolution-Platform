@@ -97,14 +97,16 @@ async def delete_item(
 )
 async def place_order(session: DbSession, customer: CurrentCustomer) -> OrderRead:
     try:
-        return await checkout(session, customer.id)
+        order = await checkout(session, customer.id)
+        return OrderRead.model_validate(order)
     except CommerceConflictError as exc:
         raise _conflict(exc) from exc
 
 
 @router.get("/orders", response_model=list[OrderRead])
 async def read_orders(session: DbSession, customer: CurrentCustomer) -> list[OrderRead]:
-    return await list_orders(session, customer.id)
+    orders = await list_orders(session, customer.id)
+    return [OrderRead.model_validate(order) for order in orders]
 
 
 @router.get("/orders/{order_id}", response_model=OrderRead)
@@ -114,6 +116,7 @@ async def read_order(
     customer: CurrentCustomer,
 ) -> OrderRead:
     try:
-        return await get_order(session, customer.id, order_id)
+        order = await get_order(session, customer.id, order_id)
+        return OrderRead.model_validate(order)
     except CommerceNotFoundError:
         raise _not_found() from None
