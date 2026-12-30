@@ -13,7 +13,7 @@ def make_settings(**overrides: object) -> Settings:
         "SECRET_KEY": "test-secret-key",
     }
     values.update(overrides)
-    return Settings(_env_file=None, **values)
+    return Settings.model_validate(values)
 
 
 def test_settings_accept_separate_test_database() -> None:
