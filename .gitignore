@@ -26,3 +26,12 @@ data/generated/
 
 # OS
 .DS_Store
+
+# Python packaging
+*.egg-info/
+build/
+dist/
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
