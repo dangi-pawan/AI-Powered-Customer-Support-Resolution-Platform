@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -22,14 +23,13 @@ class InactiveAccountError(Exception):
     pass
 
 
-async def load_customer(session: AsyncSession, user_id: object) -> User:
+async def load_customer(session: AsyncSession, user_id: UUID) -> User:
     result = await session.execute(
         select(User)
         .options(selectinload(User.customer_profile))
         .where(User.id == user_id)
     )
-    user = result.scalar_one()
-    return user
+    return result.scalar_one()
 
 
 async def register_customer(
