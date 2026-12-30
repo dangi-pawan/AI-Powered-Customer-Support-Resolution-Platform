@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.security import hash_password, verify_password
 from app.features.customers.models import CustomerProfile, User
@@ -19,6 +20,16 @@ class InvalidCredentialsError(Exception):
 
 class InactiveAccountError(Exception):
     pass
+
+
+async def load_customer(session: AsyncSession, user_id: object) -> User:
+    result = await session.execute(
+        select(User)
+        .options(selectinload(User.customer_profile))
+        .where(User.id == user_id)
+    )
+    user = result.scalar_one()
+    return user
 
 
 async def register_customer(
@@ -41,20 +52,21 @@ async def register_customer(
     except IntegrityError as exc:
         await session.rollback()
         raise EmailAlreadyRegisteredError from exc
-    await session.refresh(user)
-    return user
+    return await load_customer(session, user.id)
 
 
 async def authenticate_customer(
     session: AsyncSession, email: str, password: str
 ) -> User:
     result = await session.execute(
-        select(User).where(User.email == email.strip().lower(), User.account_type == "customer")
+        select(User)
+        .options(selectinload(User.customer_profile))
+        .where(User.email == email.strip().lower(), User.account_type == "customer")
     )
     user = result.scalar_one_or_none()
     if user is None or not verify_password(password, user.password_hash):
         raise InvalidCredentialsError
-    if not user.is_active:
+    if not user.is_active or user.customer_profile is None:
         raise InactiveAccountError
     user.last_login_at = datetime.now(UTC)
     await session.commit()
