@@ -92,7 +92,11 @@ async def test_customer_login_returns_access_token(client, monkeypatch):
     async def authenticate(_session, _email, _password):
         return make_customer()
 
+    async def issue_refresh(_session, _user_id):
+        return "test-refresh-token", SimpleNamespace(id=uuid4())
+
     monkeypatch.setattr(customer_router, "authenticate_customer", authenticate)
+    monkeypatch.setattr(customer_router, "issue_refresh_session", issue_refresh)
     response = await client.post(
         "/api/v1/auth/login",
         json={"email": "customer@example.com", "password": "StrongPassword123!"},
