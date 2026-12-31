@@ -4,12 +4,23 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
+def reject_nul(value: str) -> str:
+    if "\x00" in value:
+        raise ValueError("Text must not contain NUL characters")
+    return value
+
+
 class TicketCreate(BaseModel):
     subject: str = Field(min_length=3, max_length=200)
     description: str = Field(min_length=10, max_length=10000)
     priority: str = "normal"
 
     model_config = ConfigDict(str_strip_whitespace=True)
+
+    @field_validator("subject", "description")
+    @classmethod
+    def validate_text(cls, value: str) -> str:
+        return reject_nul(value)
 
     @field_validator("priority")
     @classmethod
@@ -25,6 +36,11 @@ class TicketMessageCreate(BaseModel):
     is_internal: bool = False
 
     model_config = ConfigDict(str_strip_whitespace=True)
+
+    @field_validator("body")
+    @classmethod
+    def validate_body(cls, value: str) -> str:
+        return reject_nul(value)
 
 
 class TicketStatusUpdate(BaseModel):

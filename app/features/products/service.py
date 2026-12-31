@@ -16,6 +16,15 @@ class ProductNotFoundError(Exception):
     pass
 
 
+def _is_duplicate_sku(exc: IntegrityError) -> bool:
+    original = exc.orig
+    constraint_name = getattr(getattr(original, "diag", None), "constraint_name", None)
+    if constraint_name == "uq_products_sku":
+        return True
+    message = str(original).lower()
+    return "uq_products_sku" in message or "products.sku" in message
+
+
 async def create_product(session: AsyncSession, data: ProductCreate) -> Product:
     product = Product(
         sku=data.sku.strip().upper(),
@@ -29,7 +38,9 @@ async def create_product(session: AsyncSession, data: ProductCreate) -> Product:
         await session.commit()
     except IntegrityError as exc:
         await session.rollback()
-        raise DuplicateSKUError from exc
+        if _is_duplicate_sku(exc):
+            raise DuplicateSKUError from exc
+        raise
     await session.refresh(product)
     return product
 
@@ -65,6 +76,8 @@ async def update_product(session: AsyncSession, product_id: UUID, data: ProductU
         await session.commit()
     except IntegrityError as exc:
         await session.rollback()
-        raise DuplicateSKUError from exc
+        if _is_duplicate_sku(exc):
+            raise DuplicateSKUError from exc
+        raise
     await session.refresh(product)
     return product

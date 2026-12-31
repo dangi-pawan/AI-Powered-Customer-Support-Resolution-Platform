@@ -30,8 +30,12 @@ class TicketForbiddenError(Exception):
 
 
 async def create_ticket(
-    session: AsyncSession, customer_id: UUID, *, subject: str,
-    description: str, priority: str,
+    session: AsyncSession,
+    customer_id: UUID,
+    *,
+    subject: str,
+    description: str,
+    priority: str,
 ) -> Ticket:
     ticket = Ticket(
         ticket_number=f"TKT-{uuid4().hex[:12].upper()}",
@@ -43,19 +47,20 @@ async def create_ticket(
     )
     session.add(ticket)
     await session.commit()
-    result = await session.execute(
-        select(Ticket).options(selectinload(Ticket.messages)).where(Ticket.id == ticket.id)
-    )
-    return result.scalar_one()
+    return await get_ticket(session, ticket.id)
 
 
 async def get_ticket(
-    session: AsyncSession, ticket_id: UUID, *, customer_id: UUID | None = None,
+    session: AsyncSession,
+    ticket_id: UUID,
+    *,
+    customer_id: UUID | None = None,
 ) -> Ticket:
     statement = (
         select(Ticket)
         .options(selectinload(Ticket.messages))
         .where(Ticket.id == ticket_id)
+        .execution_options(populate_existing=True)
     )
     if customer_id is not None:
         statement = statement.where(Ticket.customer_id == customer_id)
@@ -67,10 +72,18 @@ async def get_ticket(
 
 
 async def list_tickets(
-    session: AsyncSession, *, customer_id: UUID | None = None,
-    status: str | None = None, offset: int = 0, limit: int = 20,
+    session: AsyncSession,
+    *,
+    customer_id: UUID | None = None,
+    status: str | None = None,
+    offset: int = 0,
+    limit: int = 20,
 ) -> list[Ticket]:
-    statement = select(Ticket).options(selectinload(Ticket.messages))
+    statement = (
+        select(Ticket)
+        .options(selectinload(Ticket.messages))
+        .execution_options(populate_existing=True)
+    )
     if customer_id is not None:
         statement = statement.where(Ticket.customer_id == customer_id)
     if status is not None:
@@ -81,14 +94,22 @@ async def list_tickets(
 
 
 async def add_ticket_message(
-    session: AsyncSession, ticket_id: UUID, sender_id: UUID, *,
-    body: str, is_internal: bool, customer_id: UUID | None = None,
+    session: AsyncSession,
+    ticket_id: UUID,
+    sender_id: UUID,
+    *,
+    body: str,
+    is_internal: bool,
+    customer_id: UUID | None = None,
 ) -> Ticket:
     ticket = await get_ticket(session, ticket_id, customer_id=customer_id)
     if ticket.status == "closed":
         raise TicketConflictError("Closed tickets cannot receive messages")
     message = TicketMessage(
-        ticket_id=ticket.id, sender_id=sender_id, body=body, is_internal=is_internal,
+        ticket_id=ticket.id,
+        sender_id=sender_id,
+        body=body,
+        is_internal=is_internal,
     )
     session.add(message)
     if not is_internal and ticket.status == "waiting_customer":

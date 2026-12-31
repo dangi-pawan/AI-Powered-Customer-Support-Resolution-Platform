@@ -2,6 +2,7 @@ from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -34,14 +35,31 @@ async def _cart(
     result = await session.execute(query)
     cart = result.scalar_one_or_none()
     if cart is None:
-        cart = Cart(customer_id=customer_id)
+        cart = Cart(customer_id=customer_id, items=[])
         session.add(cart)
-        await session.flush()
+        try:
+            await session.flush()
+        except IntegrityError:
+            await session.rollback()
+            result = await session.execute(
+                select(Cart)
+                .options(selectinload(Cart.items).joinedload(CartItem.product))
+                .where(Cart.customer_id == customer_id)
+                .with_for_update()
+            )
+            cart = result.scalar_one()
     return cart
 
 
-async def get_cart(session: AsyncSession, customer_id: UUID) -> CartRead:
-    cart = await _cart(session, customer_id)
+async def _read_cart(session: AsyncSession, customer_id: UUID) -> CartRead:
+    statement = (
+        select(Cart)
+        .options(selectinload(Cart.items).joinedload(CartItem.product))
+        .where(Cart.customer_id == customer_id)
+        .execution_options(populate_existing=True)
+    )
+    result = await session.execute(statement)
+    cart = result.scalar_one()
     lines = [
         CartLine(
             product_id=item.product.id,
@@ -55,18 +73,20 @@ async def get_cart(session: AsyncSession, customer_id: UUID) -> CartRead:
         for item in cart.items
         if item.product.is_active
     ]
-    currencies: set[str] = {line.currency for line in lines}
+    currencies = {line.currency for line in lines}
     if len(currencies) > 1:
         raise CommerceConflictError("Cart items must use the same currency")
-    subtotal: Decimal = sum(
-        (line.line_total for line in lines),
-        Decimal("0.00"),
-    )
+    subtotal = sum((line.line_total for line in lines), Decimal("0.00"))
     return CartRead(
         items=lines,
         subtotal=subtotal,
         currency=next(iter(currencies), None),
     )
+
+
+async def get_cart(session: AsyncSession, customer_id: UUID) -> CartRead:
+    await _cart(session, customer_id)
+    return await _read_cart(session, customer_id)
 
 
 async def add_cart_item(
@@ -78,25 +98,39 @@ async def add_cart_item(
     product = await session.get(Product, product_id)
     if product is None or not product.is_active:
         raise CommerceNotFoundError
-    cart = await _cart(session, customer_id)
-    existing = next(
-        (item for item in cart.items if item.product_id == product_id),
-        None,
-    )
-    if existing:
-        if existing.quantity + quantity > 99:
-            raise CommerceConflictError("Maximum quantity per product is 99")
-        existing.quantity += quantity
-    else:
-        cart.items.append(
-            CartItem(
-                product_id=product_id,
-                quantity=quantity,
-                product=product,
-            )
+    try:
+        cart = await _cart(session, customer_id, lock=True)
+        currencies = {
+            item.product.currency
+            for item in cart.items
+            if item.product.is_active
+        }
+        if currencies and product.currency not in currencies:
+            raise CommerceConflictError("Cart items must use the same currency")
+        existing = next(
+            (item for item in cart.items if item.product_id == product_id),
+            None,
         )
-    await session.commit()
-    return await get_cart(session, customer_id)
+        if existing:
+            if existing.quantity + quantity > 99:
+                raise CommerceConflictError("Maximum quantity per product is 99")
+            existing.quantity += quantity
+        else:
+            cart.items.append(
+                CartItem(
+                    product_id=product_id,
+                    quantity=quantity,
+                    product=product,
+                )
+            )
+        await session.commit()
+    except CommerceConflictError:
+        await session.rollback()
+        raise
+    except IntegrityError as exc:
+        await session.rollback()
+        raise CommerceConflictError("Cart was changed concurrently; retry the request") from exc
+    return await _read_cart(session, customer_id)
 
 
 async def update_cart_item(
@@ -105,7 +139,7 @@ async def update_cart_item(
     product_id: UUID,
     quantity: int,
 ) -> CartRead:
-    cart = await _cart(session, customer_id)
+    cart = await _cart(session, customer_id, lock=True)
     item = next(
         (item for item in cart.items if item.product_id == product_id),
         None,
@@ -114,7 +148,7 @@ async def update_cart_item(
         raise CommerceNotFoundError
     item.quantity = quantity
     await session.commit()
-    return await get_cart(session, customer_id)
+    return await _read_cart(session, customer_id)
 
 
 async def remove_cart_item(
@@ -122,7 +156,7 @@ async def remove_cart_item(
     customer_id: UUID,
     product_id: UUID,
 ) -> CartRead:
-    cart = await _cart(session, customer_id)
+    cart = await _cart(session, customer_id, lock=True)
     item = next(
         (item for item in cart.items if item.product_id == product_id),
         None,
@@ -131,7 +165,7 @@ async def remove_cart_item(
         raise CommerceNotFoundError
     await session.delete(item)
     await session.commit()
-    return await get_cart(session, customer_id)
+    return await _read_cart(session, customer_id)
 
 
 async def checkout(session: AsyncSession, customer_id: UUID) -> Order:
